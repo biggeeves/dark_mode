@@ -2,6 +2,10 @@
 
 The Dark Mode External Module allows users to customize the color scheme used by REDCap, enhancing readability and providing a personalized user experience. It works by overriding REDCap’s default styles with a simplified, user specified color palette.
 
+### Requirements
+- External Module framework version 17: REDCap 17.0.1 (standard) or 17.3.5 (LTS) and later. Sites on older REDCap versions can keep using the previous release.
+- PHP 8.0 or later.
+
 ### Features
 
 - Define up to three background colors and three text colors.

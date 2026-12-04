@@ -14,32 +14,7 @@
     "php-version-max": "8.8.0"
   },
 
-  "versions": [
-    {
-      "0.6": "Initialized"
-    },
-    {
-      "0.7": "Customize Variables"
-    },
-    {
-      "0.8": "Adjustable secondary and tertiary backgrounds."
-    },
-    {
-      "0.9": "Tertiary Text Color."
-    },
-    {
-      "1.0.7": "Bug Fixes"
-    }
-  ,
-    {
-      "1.0.8": "PHP Version 8 Compatible."
-    }
-  ,
-    {
-      "1.1.0": "Updated EM Framework."
-    }
-  ],
-  "framework-version": 13,
+  "framework-version": 17,
   "enable-every-page-hooks-on-system-pages": true,
   "system-settings": [
     {
