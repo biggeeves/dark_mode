@@ -26,7 +26,7 @@ class DarkModeExternalModule extends AbstractExternalModule
     /**
      * @var string $css all css created by users selections.
      */
-    private string $css;
+    private string $css = '';
 
     /**
      * @var string $background_primary_color Primary background color.
@@ -151,6 +151,11 @@ class DarkModeExternalModule extends AbstractExternalModule
      */
     public function redcap_every_page_top($project_id): void
     {
+        // Pages without a logged-in user (for example public dashboards) have no USERID.
+        if (!defined('USERID') || USERID === '') {
+            return;
+        }
+
         $this->initialize();
 
         $this->can_use = $this->check_users();
@@ -213,6 +218,7 @@ class DarkModeExternalModule extends AbstractExternalModule
             $this->set_project_colors();
         }
 
+        $this->sanitize_colors();
         $this->adjust_background_colors();
         $this->adjust_text_colors();
         $this->create_css();
@@ -233,22 +239,15 @@ class DarkModeExternalModule extends AbstractExternalModule
         $this->add_to_debug_info('allowed system users: -' . $this->system_user_names);
         $this->add_to_debug_info('allowed project users: -' . $this->project_user_names);
 
-        // If it is project level and no users are listed then all users are OK.
-        if ($this->is_project) {
-            if (is_null($this->project_user_names)) {
-                $this->add_to_debug_info('Null Project User List');
-                $can_use = true;
-            }
-        }
-
-        // is the user specified in either the System or the Project?
+        // Is the user specified in either the System or the Project list?
+        // A blank project list adds nobody; it does not open dark mode to every project user.
         $is_specified = $this->is_specified_user();
         if ($is_specified) {
             $can_use = true;
         }
 
         // If no users are specified than superusers will see the colors.
-        if (empty($this->system_user_names) || is_null($this->system_user_names)) {
+        if ($this->system_user_names === '') {
             $this->add_to_debug_info('Null System User List');
             if (defined("SUPER_USER") && SUPER_USER == 1) {
                 $can_use = true;
@@ -346,9 +345,50 @@ class DarkModeExternalModule extends AbstractExternalModule
      * @param string|null $value
      * @return string|null output escaped for output back to browser
      */
-    private function clean_values(?string $value): ?string
+    private function clean_values(?string $value): string
     {
-        return str_replace('"', "", trim(strip_tags($value)));
+        return str_replace('"', "", trim(strip_tags($value ?? '')));
+    }
+
+    /**
+     * Keep a color only if it is a plain CSS color, so a setting can't inject other CSS.
+     * Allowed: hex (#RGB, #RGBA, #RRGGBB, #RRGGBBAA, with or without #), rgb()/rgba() as saved
+     * by the color picker when transparency is used, and named colors (black, white, ...).
+     *
+     * @param string|null $value
+     * @return string the color, '' if blank or not allowed
+     */
+    private function clean_color(?string $value): string
+    {
+        $value = trim($value ?? '');
+        if ($value === '') {
+            return '';
+        }
+        if (preg_match('/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value)) {
+            return '#' . ltrim($value, '#');
+        }
+        if (preg_match('/^rgba?\(\s*[0-9.%]+\s*,\s*[0-9.%]+\s*,\s*[0-9.%]+\s*(,\s*[0-9.%]+\s*)?\)$/i', $value)) {
+            return $value;
+        }
+        if (preg_match('/^[a-z]{3,30}$/i', $value)) {
+            return $value;
+        }
+        $this->add_to_debug_info('Ignored color value that is not a plain CSS color');
+        return '';
+    }
+
+    /**
+     * Run every color setting through clean_color().
+     */
+    private function sanitize_colors(): void
+    {
+        $this->background_primary_color = $this->clean_color($this->background_primary_color);
+        $this->background_secondary_color = $this->clean_color($this->background_secondary_color);
+        $this->background_tertiary_color = $this->clean_color($this->background_tertiary_color);
+        $this->text_primary_color = $this->clean_color($this->text_primary_color);
+        $this->text_secondary_color = $this->clean_color($this->text_secondary_color);
+        $this->text_tertiary_color = $this->clean_color($this->text_tertiary_color);
+        $this->link_primary_color = $this->clean_color($this->link_primary_color);
     }
 
     /**
@@ -526,22 +566,14 @@ class DarkModeExternalModule extends AbstractExternalModule
             $bc_trans = '';
         }
 
-        /** set all text colors if the primary text color is set
-         *  If secondary and tertiary colors are not set, set them to the primary color for consistency.
+        /** set all text colors if the primary text color is set.
+         *  adjust_text_colors() has already set blank secondary and tertiary colors to the primary color.
          **/
 
         if ($this->text_primary_color) {
             $tc1 = '  color:' . $this->text_primary_color . ' !important;';
-            if ($this->text_secondary_color) {
-                $tc2 = '  color:' . $this->text_secondary_color . ' !important;';
-            } else {
-                $tc2 = '  color:' . $this->text_primary_color . ' !important;';
-            }
-            if ($this->text_secondary_color) {
-                $tc3 = '  color:' . $this->text_tertiary_color . ' !important;';
-            } else {
-                $tc3 = '  color:' . $this->text_primary_color . ' !important;';
-            }
+            $tc2 = '  color:' . $this->text_secondary_color . ' !important;';
+            $tc3 = '  color:' . $this->text_tertiary_color . ' !important;';
         } else {
             $tc1 = '';
             $tc2 = '';
@@ -1666,32 +1698,24 @@ class DarkModeExternalModule extends AbstractExternalModule
      */
     private function adjust_background_colors(): void
     {
-        // check to see if adjustment is called for
-        if ($this->background_brightness === "lighter" ||
-            $this->background_brightness === "darker") {
-            // adjustment needed.
-        } else {
-            return;
-        }
+        $adjust = ($this->background_brightness === "lighter" || $this->background_brightness === "darker")
+            && $this->is_hex($this->background_primary_color);
 
-        // If primary color is not hex can not adjust background colors.
-        if ($this->is_hex($this->background_primary_color) === false) {
-            if ($this->background_brightness === "same") {
+        if (!$adjust) {
+            // "same", "specify" with a color left blank, or a primary color that isn't hex
+            // (named colors can't be made lighter or darker): use the primary color, so the
+            // rules don't end up as "background-color: !important" which browsers ignore.
+            if (!$this->background_secondary_color) {
                 $this->background_secondary_color = $this->background_primary_color;
+            }
+            if (!$this->background_tertiary_color) {
                 $this->background_tertiary_color = $this->background_primary_color;
             }
             return;
         }
 
-        // 0= no change, lighter and darker get user specified amount if set.
-        $adjust_percent = 0;
-        if ($this->background_brightness === "same") {
-            $adjust_percent = 0;
-        } else if ($this->background_brightness === "lighter" || $this->background_brightness === "darker") {
-            $adjust_percent = $this->adjust_percent;
-        }
-
-        // if darker than it should be a negative value.  Lighter is a positive value.
+        // Darker is a negative value, lighter a positive one.
+        $adjust_percent = $this->adjust_percent;
         if ($this->background_brightness === "darker") {
             $adjust_percent = -1 * $adjust_percent;
         }
@@ -1701,9 +1725,9 @@ class DarkModeExternalModule extends AbstractExternalModule
             $this->background_primary_color, $adjust_percent
         );
 
-        // Adjust Tertiary brightness
+        // Adjust Tertiary brightness (1.5 times as much, capped at 100%)
         $this->background_tertiary_color = $this->adjustBrightness(
-            $this->background_primary_color, 1.5 * $adjust_percent
+            $this->background_primary_color, max(-1, min(1, 1.5 * $adjust_percent))
         );
 
         $this->add_to_debug_info('Adjust Percent: ' . $adjust_percent);
@@ -1749,10 +1773,9 @@ class DarkModeExternalModule extends AbstractExternalModule
      */
     private function console_log(): void
     {
-        $console_message = "<script>console.log('" .
-            $this->debug_info .
-            "')</script>";
-        echo $console_message;
+        echo '<script>console.log(' .
+            json_encode($this->debug_info, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) .
+            ')</script>';
     }
 
     /**
@@ -1781,7 +1804,7 @@ class DarkModeExternalModule extends AbstractExternalModule
      */
     private function add_to_debug_info($text): void
     {
-        $this->debug_info .= str_replace("'", "", $text) . '\n';
+        $this->debug_info .= $text . "\n";
     }
 
     /**
@@ -1790,10 +1813,7 @@ class DarkModeExternalModule extends AbstractExternalModule
      */
     private function isCSSDisabled(): void
     {
-        $this->CSSDisabled = 0;
-        if ($_GET["cssdisabled"] === "1") {
-            $this->CSSDisabled = 1;
-        }
+        $this->CSSDisabled = ($_GET['cssdisabled'] ?? '') === '1';
     }
 
 }
