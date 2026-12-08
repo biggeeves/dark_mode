@@ -60,7 +60,7 @@
     },
     {
       "key": "system_user_names",
-      "name": "Specify user names, separated by a commas, that will use dark mode. Everyone else will not see the custom colors. When left blank settings will apply to all users.",
+      "name": "User names, separated by commas, that will see dark mode. Everyone else sees the normal REDCap colors. When left blank, only administrators see dark mode.",
       "required": false,
       "type": "textarea"
     },
@@ -68,7 +68,7 @@
       "key": "system_background_primary_color",
       "name": "Primary background color: Suggest #222222, black",
       "required": false,
-      "type": "text"
+      "type": "color-picker"
     },
     {
       "key": "system_background_brightness",
@@ -97,7 +97,7 @@
     {
       "key": "system_background_secondary_color",
       "name": "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Secondary background color. Suggestion: #222222",
-      "type": "text",
+      "type": "color-picker",
       "branchingLogic": {
         "field": "system_background_brightness",
         "value": "specify"
@@ -106,7 +106,7 @@
     {
       "key": "system_background_tertiary_color",
       "name": "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tertiary background color. Suggestion: #444444",
-      "type": "text",
+      "type": "color-picker",
       "branchingLogic": {
         "field": "system_background_brightness",
         "value": "specify"
@@ -133,12 +133,12 @@
     {
       "key": "system_text_primary_color",
       "name": "Primary text color. This must be set to use secondary and tertiary colors. Suggestion: #FFFFFF",
-      "type": "text"
+      "type": "color-picker"
     },
     {
       "key": "system_text_secondary_color",
       "name": "Secondary text color, used to make text stand out more.",
-      "type": "text",
+      "type": "color-picker",
       "branchingLogic": {
         "conditions": [
           {
@@ -152,7 +152,7 @@
     {
       "key": "system_text_tertiary_color",
       "name": "Tertiary text color, used to make text stand out less.",
-      "type": "text",
+      "type": "color-picker",
       "branchingLogic": {
         "conditions": [
           {
@@ -166,13 +166,13 @@
     {
       "key": "system_link_color",
       "name": "Link color",
-      "type": "text"
+      "type": "color-picker"
     }
   ],
   "project-settings": [
     {
       "key": "project_user_names",
-      "name": "Specify user names, separated by a commas, that will use dark mode. Everyone else will not see the custom colors. When left blank settings will apply to all users.",
+      "name": "User names, separated by commas, that will see dark mode in this project, in addition to the users in the system list. When left blank, no extra users are added.",
       "type": "textarea"
     },
     {
@@ -193,7 +193,7 @@
     {
       "key": "project_background_primary_color",
       "name": "Primary background color",
-      "type": "text",
+      "type": "color-picker",
       "branchingLogic": {
         "field": "project_use_system_settings",
         "value": "0"
@@ -238,7 +238,7 @@
     {
       "key": "project_background_secondary_color",
       "name": "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Secondary background color",
-      "type": "text",
+      "type": "color-picker",
       "branchingLogic": {
         "type": "and",
         "conditions": [
@@ -256,7 +256,7 @@
     {
       "key": "project_background_tertiary_color",
       "name": "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Tertiary background color",
-      "type": "text",
+      "type": "color-picker",
       "branchingLogic": {
         "type": "and",
         "conditions": [
@@ -292,7 +292,7 @@
     {
       "key": "project_text_primary_color",
       "name": "Primary text color. This must be set to use secondary and tertiary colors.",
-      "type": "text",
+      "type": "color-picker",
       "branchingLogic": {
         "field": "project_use_system_settings",
         "value": "0"
@@ -301,7 +301,7 @@
     {
       "key": "project_text_secondary_color",
       "name": "Secondary text color",
-      "type": "text",
+      "type": "color-picker",
       "branchingLogic": {
         "type": "and",
         "conditions": [
@@ -320,7 +320,7 @@
     {
       "key": "project_text_tertiary_color",
       "name": "Tertiary text color",
-      "type": "text",
+      "type": "color-picker",
       "branchingLogic": {
         "type": "and",
         "conditions": [
@@ -339,7 +339,7 @@
     {
       "key": "project_link_color",
       "name": "Link color",
-      "type": "text",
+      "type": "color-picker",
       "branchingLogic": {
         "field": "project_use_system_settings",
         "value": "0"
