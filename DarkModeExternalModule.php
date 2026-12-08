@@ -101,14 +101,12 @@ class DarkModeExternalModule extends AbstractExternalModule
 
 
     /**
-     * @var string $debug_info debug info to write out to the console via JS.
-     * use '\n' to create new lines
+     * @var string $debug_info debug info written to the module log when debug mode is on.
      */
     private string $debug_info;
 
     /**
      * @var boolean $debug_mode true=Debug On.  False = Debug Off
-     * use '\n' to create new lines in console.log
      */
     private bool $debug_mode;
 
@@ -165,7 +163,7 @@ class DarkModeExternalModule extends AbstractExternalModule
         }
 
         if ($this->debug_mode) {
-            $this->console_log();
+            $this->write_debug_log();
         }
 
         if ($this->can_use) {
@@ -218,7 +216,6 @@ class DarkModeExternalModule extends AbstractExternalModule
             $this->set_project_colors();
         }
 
-        $this->sanitize_colors();
         $this->adjust_background_colors();
         $this->adjust_text_colors();
         $this->create_css();
@@ -378,9 +375,10 @@ class DarkModeExternalModule extends AbstractExternalModule
     }
 
     /**
-     * Run every color setting through clean_color().
+     * Run every color setting through clean_color(). Only checks the colors; the
+     * set_*_colors() functions read them from the settings.
      */
-    private function sanitize_colors(): void
+    private function clean_colors(): void
     {
         $this->background_primary_color = $this->clean_color($this->background_primary_color);
         $this->background_secondary_color = $this->clean_color($this->background_secondary_color);
@@ -458,6 +456,7 @@ class DarkModeExternalModule extends AbstractExternalModule
                 'system_link_color'
             ));
 
+        $this->clean_colors();
     }
 
     /**
@@ -528,6 +527,8 @@ class DarkModeExternalModule extends AbstractExternalModule
             $this->getProjectSetting(
                 'project_link_color', $project_id
             ));
+
+        $this->clean_colors();
     }
 
     /** @noinspection CssInvalidHtmlTagReference */
@@ -1769,13 +1770,13 @@ class DarkModeExternalModule extends AbstractExternalModule
     }
 
     /**
-     * Used for debugging.  Output anything that debug_info contains.  Outputs to the console.
+     * Used for debugging. Writes everything in debug_info to the module's log
+     * (External Modules > View Logs). Only runs when debug mode is on, because the
+     * hook runs on every page.
      */
-    private function console_log(): void
+    private function write_debug_log(): void
     {
-        echo '<script>console.log(' .
-            json_encode($this->debug_info, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) .
-            ')</script>';
+        $this->log('Dark Mode debug info', ['details' => $this->debug_info]);
     }
 
     /**
@@ -1800,7 +1801,7 @@ class DarkModeExternalModule extends AbstractExternalModule
     }
 
     /**
-     * @param $text string to be added to the debug console output.  Always appended with a line break.
+     * @param $text string to be added to the debug log.  Always appended with a line break.
      */
     private function add_to_debug_info($text): void
     {

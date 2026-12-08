@@ -75,15 +75,6 @@ Pastel Blue and Pink
 
 Feel free to experiment and find the perfect combination that works for you! If you discover an amazing setup, share it with us.
 
-### Changes (not yet released)
-- No more PHP warnings and deprecation notices on every page (empty settings, missing `cssdisabled` parameter).
-- `?cssdisabled=1` no longer causes a fatal error.
-- No fatal error on pages without a logged-in user.
-- Color settings use the color picker. Only plain CSS colors are accepted (hex, rgb()/rgba(), named colors); anything else is ignored, so a setting can no longer inject other CSS.
-- Background brightness "Same" (or "Specify" with a color left blank) now uses the primary color for the other backgrounds, instead of writing empty CSS rules that browsers ignore.
-- Setting labels for the user name lists now describe what the module does: a blank system list means only administrators see dark mode, and a project list adds users on top of the system list.
-- Debug output is safely encoded.
-
 ### Notes
 - To disable custom styles and see the default REDCap theme, append ?cssdisabled=1 to the URL.
 - When accessing sections like “Help & FAQ,” system-level settings will apply, which might cause a temporary switch in color schemes.
