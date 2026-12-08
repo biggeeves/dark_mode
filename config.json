@@ -14,7 +14,7 @@
     "php-version-max": "8.8.0"
   },
 
-  "framework-version": 17,
+  "framework-version": 16,
   "enable-every-page-hooks-on-system-pages": true,
   "system-settings": [
     {
